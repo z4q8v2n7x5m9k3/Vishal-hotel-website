@@ -1,0 +1,9 @@
+# Large files that are causing push issues
+dry fruits/
+video/
+
+# Common files to ignore
+.DS_Store
+*.log
+node_modules/
+.env 
