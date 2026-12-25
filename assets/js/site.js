@@ -24,7 +24,7 @@
   $$('[data-stagger]').forEach((el) => [...el.children].forEach((c, i) => c.style.setProperty('--i', i)))
 
   /* Anything not already animated fades up on its own */
-  $$('.lab, .sec .p, .sec .btns, .fig, .feature, .duo, .stay__rail, .stay__ctl, .arc, .know, .know__pic, .touch, .band__in > *, .ft__top, .ft__base, .seal, .cardy .item, .ticks').forEach((el) => {
+  $$('.lab, .sec .p, .sec .btns, .fig, .feature, .duo, .stay__rail, .stay__ctl, .arc, .know, .know__pic, .touch, .band__in > *, .ft__top, .seal, .cardy .item, .ticks').forEach((el) => {
     if (el.closest('.hero') || el.matches('[data-reveal], [data-stagger], [data-split], [data-wipe]') || el.parentElement.closest('[data-reveal], [data-stagger]')) return
     el.setAttribute('data-reveal', '')
   })
@@ -37,8 +37,10 @@
   }
   let started = false
   const start = () => { if (started) return; started = true; root.classList.add('ready'); watch() }
-  addEventListener('load', () => setTimeout(start, calm ? 0 : 1100))
-  setTimeout(start, 2800)
+  /* The opening plays for about 2.5 seconds on the home page, briefly elsewhere */
+  const hold = calm ? 0 : $('.hero--short') ? 900 : 2500
+  addEventListener('load', () => setTimeout(start, Math.max(0, hold - performance.now())))
+  setTimeout(start, 4000)
 
   /* Menu */
   const burger = $('.burger')
@@ -97,7 +99,7 @@
     const draw = () => { const s = list[at]; big.src = s.dataset.full; big.alt = s.dataset.label; cap.textContent = `${s.dataset.label} · ${at + 1} / ${list.length}`; big.style.animation = 'none'; void big.offsetWidth; big.style.animation = '' }
     const go = (d) => { at = (at + d + list.length) % list.length; draw() }
     shots.forEach((s) => s.addEventListener('click', () => { list = shots.filter((o) => !o.hidden); at = list.indexOf(s); draw(); box.showModal() }))
-    $$('.tile[data-i]').forEach((t) => t.addEventListener('click', () => { list = shots; at = Number(t.dataset.i); draw(); box.showModal() }))
+    $$('.mos[data-i]').forEach((t) => t.addEventListener('click', () => { list = shots; at = Number(t.dataset.i); draw(); box.showModal() }))
     $('[data-x]', box).addEventListener('click', () => box.close())
     $('[data-prev]', box).addEventListener('click', () => go(-1))
     $('[data-next]', box).addEventListener('click', () => go(1))
@@ -131,4 +133,15 @@
   const wheel = document.querySelector('.arc__wheel')
   if (!wheel || !('IntersectionObserver' in window)) return
   new IntersectionObserver(([e]) => { wheel.style.animationPlayState = e.isIntersecting ? 'running' : 'paused' }, { rootMargin: '80px' }).observe(wheel.parentElement)
+})()
+
+/* Floating contact button */
+;(() => {
+  const fab = document.querySelector('.fab'); if (!fab) return
+  const btn = fab.querySelector('.fab__btn')
+  const set = (open) => { fab.classList.toggle('is-open', open); btn.setAttribute('aria-expanded', open) }
+  btn.addEventListener('click', () => set(!fab.classList.contains('is-open')))
+  document.addEventListener('click', (e) => { if (!fab.contains(e.target)) set(false) })
+  addEventListener('keydown', (e) => e.key === 'Escape' && set(false))
+  fab.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => set(false)))
 })()
