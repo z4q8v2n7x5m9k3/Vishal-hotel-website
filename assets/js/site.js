@@ -138,10 +138,24 @@
 /* Floating contact button */
 ;(() => {
   const fab = document.querySelector('.fab'); if (!fab) return
+  /* The footer has its own call buttons, so the floating one steps aside there */
+  const base = document.querySelector('.ft__base')
+  if (base && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => { fab.classList.toggle('is-away', e.isIntersecting); if (e.isIntersecting) set(false) }).observe(base)
   const btn = fab.querySelector('.fab__btn')
   const set = (open) => { fab.classList.toggle('is-open', open); btn.setAttribute('aria-expanded', open) }
   btn.addEventListener('click', () => set(!fab.classList.contains('is-open')))
   document.addEventListener('click', (e) => { if (!fab.contains(e.target)) set(false) })
   addEventListener('keydown', (e) => e.key === 'Escape' && set(false))
   fab.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => set(false)))
+})()
+
+/* The section on screen is marked in the navigation */
+;(() => {
+  const links = [...document.querySelectorAll('.bar nav a')]
+  const mark = (a) => links.forEach((l) => l.classList.toggle('is-here', l === a))
+  if (location.pathname.endsWith('rooms.html')) return mark(links.find((l) => l.getAttribute('href') === 'rooms.html'))
+  if (!('IntersectionObserver' in window)) return
+  const of = (id) => links.find((l) => l.getAttribute('href').endsWith('#' + id) || (id === 'rooms' && l.getAttribute('href') === 'rooms.html'))
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) mark(of(e.target.id)) }), { rootMargin: '-45% 0px -50% 0px' })
+  document.querySelectorAll('.hero, .sheet > section').forEach((s) => io.observe(s))
 })()
