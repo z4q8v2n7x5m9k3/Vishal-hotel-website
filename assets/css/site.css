@@ -1647,3 +1647,22 @@ button.pill { border: 0; cursor: pointer; }
   .spot__card > img { display: block; flex: 1; min-height: 0; width: 100%; object-fit: cover; }
   .spot__card > div { padding: 22px 22px 20px; }
 }
+
+/* The opening plays only once per visit */
+.seen .loader { display: none; }
+
+/* Desktop facilities: six whole cards on a gentle arc; each fades in on the right and out on the left, none is cut */
+@keyframes arcRide { 0% { transform: rotate(16deg); opacity: 0; } 11%, 89% { opacity: 1; } 100% { transform: rotate(-16deg); opacity: 0; } }
+@media (min-width: 1024px) {
+  .arc { --W: min(1260px, 100vw - 72px); --R: calc(var(--W) * 1.79); --w: calc(var(--W) * 0.1435); --h: calc(var(--w) * 1.28); height: calc(var(--h) + var(--W) * 0.07 + 62px); overflow: visible; }
+  .arc .arc__wheel { animation: none; will-change: auto; }
+  .arc .arc__wheel li:nth-child(n) { padding: 18px 18px 22px 20px; border-radius: 26px; box-shadow: 0 24px 34px -26px rgba(27, 39, 66, 0.75); transform: rotate(calc(13.333deg - (var(--i) + 8) * 5.333deg)); animation: arcRide 39s linear calc((var(--i) + 8) * -6.5s) infinite; animation-play-state: inherit; will-change: transform, opacity; }
+  .arc .arc__wheel li:nth-child(n+7) { display: none; }
+  .arc .arc__wheel li:nth-child(n) > span { width: 46px; height: 46px; }
+  .arc .arc__wheel b { font-size: clamp(20px, 1.7vw, 24px); }
+  .arc .arc__wheel img { transition: scale 1.2s var(--ease); }
+}
+@media (min-width: 1024px) and (hover: hover) {
+  .arc .arc__wheel:hover { animation-play-state: paused !important; }
+  .arc .arc__wheel li:hover img { scale: 1.07; }
+}

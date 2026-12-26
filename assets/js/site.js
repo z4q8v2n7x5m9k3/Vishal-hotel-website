@@ -37,10 +37,18 @@
   }
   let started = false
   const start = () => { if (started) return; started = true; root.classList.add('ready'); watch() }
-  /* The opening plays for about 2.5 seconds on the home page, briefly elsewhere */
-  const hold = calm ? 0 : $('.hero--short') ? 900 : 2500
-  addEventListener('load', () => setTimeout(start, Math.max(0, hold - performance.now())))
+  /* The opening plays once per visit, for about 2.5 seconds; after that pages open straight away */
+  if (root.classList.contains('seen')) requestAnimationFrame(() => requestAnimationFrame(start))
+  else addEventListener('load', () => setTimeout(start, Math.max(0, (calm ? 0 : 2500) - performance.now())))
   setTimeout(start, 4000)
+  /* Coming from the other page to a section: go straight to it */
+  const goal = location.hash.length > 1 && document.getElementById(location.hash.slice(1))
+  if (goal && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
+    const land = () => goal.scrollIntoView({ behavior: 'instant' })
+    let moved = false
+    ;['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((e) => addEventListener(e, () => { moved = true }, { once: true, passive: true }))
+    land(); addEventListener('load', () => { if (!moved) land() })
+  }
 
   /* Menu */
   const burger = $('.burger')
@@ -153,7 +161,7 @@
 ;(() => {
   const links = [...document.querySelectorAll('.bar nav a')]
   const mark = (a) => links.forEach((l) => l.classList.toggle('is-here', l === a))
-  if (location.pathname.endsWith('rooms.html')) return mark(links.find((l) => l.getAttribute('href') === 'rooms.html'))
+  if (document.querySelector('.hero--short')) return mark(links.find((l) => l.getAttribute('href') === 'rooms.html'))
   if (!('IntersectionObserver' in window)) return
   const of = (id) => links.find((l) => l.getAttribute('href').endsWith('#' + id) || (id === 'rooms' && l.getAttribute('href') === 'rooms.html'))
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) mark(of(e.target.id)) }), { rootMargin: '-45% 0px -50% 0px' })
